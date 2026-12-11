@@ -1,6 +1,7 @@
 // Dosya deposu. Canlıda Supabase Storage (özel bucket, imzalı URL), yerelde ve testte disk.
 //   SUPABASE_URL + SUPABASE_SERVICE_KEY (+ SUPABASE_BUCKET, varsayılan "hasartrack") -> supabase
 //   yoksa ve production değilse -> yerel disk (DEPO_KLASOR, varsayılan backend/.depo)
+//   production'da DEPO_KLASOR verilmişse -> yerel disk (Coolify kalıcı volume)
 // Tarayıcı dosyayı imzalı ve süreli URL ile görür; anahtar veritabanında tutulur.
 const fs = require('fs');
 const path = require('path');
@@ -15,7 +16,7 @@ const YEREL = path.resolve(process.env.DEPO_KLASOR || path.join(__dirname, '..',
 
 const saglayici = () => {
   if (SB_URL && SB_KEY) return 'supabase';
-  if (process.env.NODE_ENV === 'production') return null;
+  if (process.env.NODE_ENV === 'production' && !process.env.DEPO_KLASOR) return null;
   return 'yerel';
 };
 
